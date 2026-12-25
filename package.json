@@ -1,0 +1,21 @@
+{
+  "name": "cerulean",
+  "productName": "Cerulean",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A start screen that opens Cherry, Iris, Pearl and Flame in their own windows.",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "icons": "electron scripts/make-icons.mjs",
+    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/shortcut.ps1"
+  },
+  "devDependencies": {
+    "electron": "^45.2.3"
+  },
+  "dependencies": {
+    "koffi": "^3.3.7"
+  }
+}

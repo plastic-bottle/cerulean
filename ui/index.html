@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'" />
+    <title>Cerulean</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-period="day">
+    <div class="scene" aria-hidden="true">
+      <div class="beams"></div>
+      <div class="stars"></div>
+      <div class="sphere" id="sphere">
+        <div class="currents"><div class="deep"></div></div>
+      </div>
+      <!-- The upper right edge in rippled steps: the sphere's own edge colors, a band at a time, each
+           edge slightly wavy (noise moves it) and blurred, each its own way. In the sphere's units: its
+           center at 0,0, its radius 1. Six discs every 0.02 from 0.9 to 1, filled with the edge's colors
+           (style.css, --band-1 innermost to --band-6), seen through a rippled hole at 0.88 so the sphere's
+           own gradient shows inside them, and kept to the upper right by a mask that fades them out across
+           the sphere. Each band's color is the edge's at the middle of its band, so a radius changed here
+           wants its color in style.css changed too; ripple sizes (scale) and blurs go together. -->
+      <svg class="ripples" viewBox="-1 -1 2 2">
+        <defs>
+          <filter id="ripple-1" filterUnits="userSpaceOnUse" x="-1.6" y="-1.6" width="3.2" height="3.2">
+            <feTurbulence type="fractalNoise" baseFrequency="3.4" numOctaves="2" seed="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.05" xChannelSelector="R" yChannelSelector="G" result="moved" />
+            <feGaussianBlur in="moved" stdDeviation="0.004" />
+          </filter>
+          <filter id="ripple-2" filterUnits="userSpaceOnUse" x="-1.6" y="-1.6" width="3.2" height="3.2">
+            <feTurbulence type="fractalNoise" baseFrequency="3.9" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.054" xChannelSelector="R" yChannelSelector="G" result="moved" />
+            <feGaussianBlur in="moved" stdDeviation="0.004" />
+          </filter>
+          <filter id="ripple-3" filterUnits="userSpaceOnUse" x="-1.6" y="-1.6" width="3.2" height="3.2">
+            <feTurbulence type="fractalNoise" baseFrequency="3.1" numOctaves="2" seed="11" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.056" xChannelSelector="R" yChannelSelector="G" result="moved" />
+            <feGaussianBlur in="moved" stdDeviation="0.005" />
+          </filter>
+          <filter id="ripple-4" filterUnits="userSpaceOnUse" x="-1.6" y="-1.6" width="3.2" height="3.2">
+            <feTurbulence type="fractalNoise" baseFrequency="4.3" numOctaves="2" seed="17" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.058" xChannelSelector="R" yChannelSelector="G" result="moved" />
+            <feGaussianBlur in="moved" stdDeviation="0.005" />
+          </filter>
+          <filter id="ripple-5" filterUnits="userSpaceOnUse" x="-1.6" y="-1.6" width="3.2" height="3.2">
+            <feTurbulence type="fractalNoise" baseFrequency="3.6" numOctaves="2" seed="23" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.06" xChannelSelector="R" yChannelSelector="G" result="moved" />
+            <feGaussianBlur in="moved" stdDeviation="0.006" />
+          </filter>
+          <filter id="ripple-6" filterUnits="userSpaceOnUse" x="-1.6" y="-1.6" width="3.2" height="3.2">
+            <feTurbulence type="fractalNoise" baseFrequency="2.9" numOctaves="2" seed="31" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.062" xChannelSelector="R" yChannelSelector="G" result="moved" />
+            <feGaussianBlur in="moved" stdDeviation="0.006" />
+          </filter>
+          <filter id="ripple-hole" filterUnits="userSpaceOnUse" x="-1.6" y="-1.6" width="3.2" height="3.2">
+            <feTurbulence type="fractalNoise" baseFrequency="3.6" numOctaves="2" seed="41" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.06" xChannelSelector="R" yChannelSelector="G" result="moved" />
+            <feGaussianBlur in="moved" stdDeviation="0.007" />
+          </filter>
+          <linearGradient id="ripples-side" gradientUnits="userSpaceOnUse" x1="0.1229" y1="-0.0860" x2="0.4096" y2="-0.2868">
+            <stop offset="0" stop-color="#000" />
+            <stop offset="1" stop-color="#fff" />
+          </linearGradient>
+          <mask id="ripples-mask" maskUnits="userSpaceOnUse" x="-1.6" y="-1.6" width="3.2" height="3.2">
+            <rect x="-1.6" y="-1.6" width="3.2" height="3.2" fill="url(#ripples-side)" />
+            <circle cx="0" cy="0" r="0.88" fill="#000" filter="url(#ripple-hole)" />
+          </mask>
+        </defs>
+        <g mask="url(#ripples-mask)">
+          <circle class="band-6" cx="0" cy="0" r="1" filter="url(#ripple-1)" />
+          <circle class="band-5" cx="0" cy="0" r="0.98" filter="url(#ripple-2)" />
+          <circle class="band-4" cx="0" cy="0" r="0.96" filter="url(#ripple-3)" />
+          <circle class="band-3" cx="0" cy="0" r="0.94" filter="url(#ripple-4)" />
+          <circle class="band-2" cx="0" cy="0" r="0.92" filter="url(#ripple-5)" />
+          <circle class="band-1" cx="0" cy="0" r="0.9" filter="url(#ripple-6)" />
+        </g>
+      </svg>
+      <!-- Drawn by app.js in the sphere's own units (its center at 0,0, its radius 1). -->
+      <svg class="dust edge" id="dust-edge" viewBox="-1 -1 2 2"></svg>
+      <svg class="dust sparkle" id="dust-sparkle" viewBox="-1 -1 2 2"></svg>
+      <svg class="dust motes" id="dust-motes" viewBox="-1 -1 2 2"></svg>
+      <div class="grain"></div>
+    </div>
+
+    <header class="titlebar">
+      <span class="brand">Cerulean</span>
+      <div class="controls">
+        <button data-win="minimize" aria-label="Minimize">
+          <svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg>
+        </button>
+        <button data-win="maximize" aria-label="Maximize">
+          <svg viewBox="0 0 12 12" class="max"><rect x="2" y="2" width="8" height="8" rx="1" /></svg>
+          <svg viewBox="0 0 12 12" class="restore"><path d="M4 2.5h5.5v5.5 M2.5 4h5.5v5.5H2.5z" /></svg>
+        </button>
+        <button data-win="close" class="close" aria-label="Close">
+          <svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7 M9.5 2.5l-7 7" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <aside class="weather" id="weather" aria-label="Weather"></aside>
+
+    <main>
+      <section class="hero">
+        <div class="clock"><span id="time"></span><span id="ampm"></span></div>
+        <div class="date" id="date"></div>
+      </section>
+      <div class="launch">
+        <div class="greeting" id="greeting"></div>
+        <section class="tools" id="tools" aria-label="Tools"></section>
+      </div>
+    </main>
+
+    <footer><span id="quote"></span></footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

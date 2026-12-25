@@ -1,0 +1,35 @@
+[
+  {
+    "id": "course",
+    "name": "Cherry",
+    "dir": "../cherry",
+    "port": 3220,
+    "color": "#c92a2a",
+    "glyph": "§"
+  },
+  {
+    "id": "lean",
+    "name": "Iris",
+    "dir": "../iris",
+    "port": 3210,
+    "color": "#3b5bdb",
+    "glyph": "∀"
+  },
+  {
+    "id": "clicker",
+    "name": "Pearl",
+    "kind": "app",
+    "dir": "../pearl",
+    "command": ["node_modules/electron/dist/electron.exe", "."],
+    "color": "#e9ecef",
+    "icon": "assets/icon.png"
+  },
+  {
+    "id": "flame",
+    "name": "Flame",
+    "dir": "../flame",
+    "port": 3230,
+    "color": "#d9480f",
+    "glyph": "∇"
+  }
+]

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+    <title>Find</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+        font: 13px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+        overflow: hidden;
+      }
+      .bar {
+        position: absolute;
+        inset: 4px 6px 10px 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0 6px 0 12px;
+        background: #ffffff;
+        border: 1px solid #dfe2e8;
+        border-radius: 10px;
+        box-shadow: 0 6px 18px rgba(20, 24, 40, 0.16);
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        font: inherit;
+        color: #1c2230;
+        background: transparent;
+      }
+      .count {
+        color: #6b7385;
+        font-variant-numeric: tabular-nums;
+        min-width: 52px;
+        text-align: right;
+        padding-right: 4px;
+      }
+      .count.none {
+        color: #c2255c;
+      }
+      button {
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: #4a5163;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #eef0f4;
+      }
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <input placeholder="Find in page" spellcheck="false" aria-label="Find in page" />
+      <span class="count"></span>
+      <button class="prev" title="Previous (Shift+Enter)" aria-label="Previous match">
+        <svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      <button class="next" title="Next (Enter)" aria-label="Next match">
+        <svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      <button class="close" title="Close (Esc)" aria-label="Close">
+        <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+      </button>
+    </div>
+    <script>
+      const input = document.querySelector("input");
+      const count = document.querySelector(".count");
+      const find = (opts) => window.finder.query(input.value, opts);
+      input.addEventListener("input", () => find({ next: false }));
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") find({ next: true, forward: !e.shiftKey });
+        if (e.key === "Escape") window.finder.close();
+      });
+      document.querySelector(".next").onclick = () => find({ next: true, forward: true });
+      document.querySelector(".prev").onclick = () => find({ next: true, forward: false });
+      document.querySelector(".close").onclick = () => window.finder.close();
+      window.finder.onResult(({ active, total }) => {
+        count.textContent = input.value ? (total ? `${active} of ${total}` : "No matches") : "";
+        count.classList.toggle("none", !!input.value && !total);
+      });
+      window.finder.onOpen(() => {
+        input.focus();
+        input.select();
+      });
+    </script>
+  </body>
+</html>

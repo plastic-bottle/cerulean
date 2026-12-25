@@ -1,0 +1,1088 @@
+/* Cerulean's start screen: a glowing cerulean sphere on white (on a starry dark sky at night), its edge
+   dissolving into specks, and a big clock in the sphere's color that takes the background's color where
+   it crosses the sphere. */
+
+/* Jost (SIL Open Font License, fonts/Jost-OFL.txt): geometric, with a round single-story a. */
+@font-face {
+  font-family: "Jost";
+  src: url("fonts/jost-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Jost";
+  src: url("fonts/jost-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Every color that changes with the time of day, registered so they all fade together from one time to
+   the next (the scene and the text and glass over it, so nothing is ever light on light or dark on dark). */
+/* prettier-ignore */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+/* prettier-ignore */
+@property --core { syntax: "<color>"; inherits: true; initial-value: #4ee9ff; }
+/* prettier-ignore */
+@property --deep { syntax: "<color>"; inherits: true; initial-value: #5abfff; }
+/* prettier-ignore */
+@property --rim { syntax: "<color>"; inherits: true; initial-value: #b6f5ff; }
+/* prettier-ignore */
+@property --mote { syntax: "<color>"; inherits: true; initial-value: #45e2ff; }
+/* prettier-ignore */
+@property --beam { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #0b3954; }
+/* prettier-ignore */
+@property --ink-soft { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --ink-faint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --line { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --field { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --field-strong { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --glass { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --glass-hover { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --glass-edge { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --panel { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --chip { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --shadow { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --shadow-strong { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --sheen { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --error { syntax: "<color>"; inherits: true; initial-value: #b42318; }
+/* prettier-ignore */
+@property --speck { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+/* prettier-ignore */
+@property --halo { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --band-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --band-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --band-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --band-4 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --band-5 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --band-6 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --stars { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* The sphere's edge: where its color starts to lighten, where the rim is brightest, how it fades into
+   the background, the glow around it, and where the clock changes color (a fraction of the radius). */
+/* prettier-ignore */
+@property --edge-a { syntax: "<percentage>"; inherits: true; initial-value: 84%; }
+/* prettier-ignore */
+@property --edge-b { syntax: "<percentage>"; inherits: true; initial-value: 93%; }
+/* prettier-ignore */
+@property --edge-c { syntax: "<percentage>"; inherits: true; initial-value: 97.5%; }
+/* prettier-ignore */
+@property --edge-d { syntax: "<percentage>"; inherits: true; initial-value: 98.8%; }
+/* prettier-ignore */
+@property --edge-e { syntax: "<percentage>"; inherits: true; initial-value: 99.6%; }
+/* prettier-ignore */
+@property --rim-alpha { syntax: "<percentage>"; inherits: true; initial-value: 65%; }
+/* prettier-ignore */
+@property --edge-end { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --glow { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* prettier-ignore */
+@property --knock { syntax: "<number>"; inherits: true; initial-value: 0.975; }
+/* prettier-ignore */
+@property --knock-x { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* prettier-ignore */
+@property --knock-y { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* Text and glass by day: dark cerulean text on frosted white. */
+body {
+  --ink: #0b3954;
+  --ink-soft: rgb(11 57 84 / 0.74);
+  --ink-faint: rgb(11 57 84 / 0.52);
+  --line: rgb(11 57 84 / 0.12);
+  --field: rgb(11 57 84 / 0.06);
+  --field-strong: rgb(11 57 84 / 0.1);
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-hover: rgb(255 255 255 / 0.82);
+  --glass-edge: rgb(255 255 255 / 0.92);
+  --panel: rgb(255 255 255 / 0.8);
+  --chip: #ffffff;
+  --shadow: rgb(20 110 160 / 0.13);
+  --shadow-strong: rgb(20 110 160 / 0.2);
+  --sheen: #ffffff;
+  --error: #b42318;
+  /* The sphere's dissolving edge: specks of the white behind it. */
+  --speck: #ffffff;
+  /* Behind small text over the sphere (none by day). */
+  --halo: transparent;
+  --stars: 0;
+  /* By day the sphere lightens toward white over its outer eighth, so its edge melts into the white; its
+     outermost rim is partly see-through, so the light rays behind it don't outline it. */
+  --edge-a: 84%;
+  --edge-b: 93%;
+  --edge-c: 97.5%;
+  --edge-d: 98.8%;
+  --edge-e: 99.6%;
+  --rim-alpha: 65%;
+  /* The ripple bands (.ripples): the edge's own color at 0.89, 0.91, 0.93, 0.95, 0.97, 0.99 of the radius, from the stops above. */
+  --band-1: color-mix(in srgb, color-mix(in srgb, var(--core) 60%, var(--rim)) 55.6%, var(--core));
+  --band-2: color-mix(in srgb, color-mix(in srgb, var(--core) 60%, var(--rim)) 77.8%, var(--core));
+  --band-3: color-mix(in srgb, var(--core) 60%, var(--rim));
+  --band-4: color-mix(in srgb, color-mix(in srgb, var(--rim) 65%, var(--bg)) 44.4%, color-mix(in srgb, var(--core) 60%, var(--rim)));
+  --band-5: color-mix(in srgb, color-mix(in srgb, var(--rim) 65%, var(--bg)) 88.9%, color-mix(in srgb, var(--core) 60%, var(--rim)));
+  --band-6: color-mix(in srgb, color-mix(in srgb, var(--rim) 20%, var(--bg)) 25%, color-mix(in srgb, var(--rim) 55%, var(--bg)));
+  --edge-end: color-mix(in srgb, var(--glow) 50%, transparent); /* where the glow outside it begins */
+  --glow: color-mix(in srgb, var(--core) 16%, transparent);
+  /* Where the clock turns the background's color: a circle this fraction of the sphere's radius, at the
+     edge, its center moved right and down by these fractions (were the ripples where the clock crosses
+     the edge, a circle inside them would keep it the sphere's color over them). */
+  --knock: 0.975;
+  --knock-x: 0;
+  --knock-y: 0;
+}
+
+:root {
+  --font-display: "Jost", "Century Gothic", "Segoe UI Variable Display", sans-serif;
+  --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* The sphere: its radius and its center in the window. app.js reads where it ends up. */
+  --r: min(40.5vh, 31.5vw);
+  --cx: 63vw;
+  --cy: 54vh;
+}
+
+/* By time of day: the sphere pale aqua at dawn, bright cyan by day, deeper at dusk; at night it glows
+   cerulean in a dark sky with stars, and the text and glass turn light on dark. */
+body[data-period="dawn"] {
+  --bg: #fffdfb;
+  --core: #6fdcf5;
+  --deep: #a9b6ff;
+  --rim: #d4f6ff;
+  --mote: #66d6f2;
+  --beam: rgb(255 214 196 / 0.45);
+}
+body[data-period="day"] {
+  --bg: #ffffff;
+  --core: #4ee9ff;
+  --deep: #5abfff;
+  --rim: #b6f5ff;
+  --mote: #45e2ff;
+  --beam: rgb(200 225 255 / 0.5);
+}
+body[data-period="dusk"] {
+  --bg: #f7f8fd;
+  --core: #34b4f0;
+  --deep: #6672f0;
+  --rim: #a9dcff;
+  --mote: #3ab0ee;
+  --beam: rgb(196 200 255 / 0.5);
+}
+body[data-period="night"] {
+  --bg: #061629;
+  --core: #1f9fe6;
+  --deep: #3346c8;
+  --mote: #2fa9ef;
+  --beam: rgb(110 160 230 / 0.1);
+  --ink: #e4f2ff;
+  --ink-soft: rgb(228 242 255 / 0.76);
+  --ink-faint: rgb(228 242 255 / 0.5);
+  --line: rgb(228 242 255 / 0.13);
+  --field: rgb(228 242 255 / 0.07);
+  --field-strong: rgb(228 242 255 / 0.12);
+  --glass: rgb(9 30 54 / 0.55);
+  --glass-hover: rgb(14 42 72 / 0.72);
+  --glass-edge: rgb(150 205 255 / 0.18);
+  --panel: rgb(8 26 46 / 0.86);
+  --chip: rgb(228 242 255 / 0.16);
+  --shadow: rgb(0 0 0 / 0.35);
+  --shadow-strong: rgb(0 0 0 / 0.45);
+  --sheen: rgb(255 255 255 / 0.08);
+  --error: #ff9b9b;
+  /* At night the edge glitters. */
+  --speck: #cdeeff;
+  --halo: rgb(6 22 41 / 0.6);
+  --stars: 0.75;
+  /* Its rim sits further in and fades into the dark over the outer sixth, into a stronger glow, so the
+     edge is as soft as by day (a crisp bright rim on dark would look sharp). */
+  --rim: #63c8f8;
+  --edge-a: 72%;
+  --edge-b: 81%;
+  --edge-c: 87%;
+  --edge-d: 94%;
+  --edge-e: 98.5%;
+  --rim-alpha: 100%;
+  /* The ripple bands, from the night stops. */
+  --band-1: color-mix(in srgb, color-mix(in srgb, var(--rim) 55%, var(--bg)) 28.6%, var(--rim));
+  --band-2: color-mix(in srgb, color-mix(in srgb, var(--rim) 55%, var(--bg)) 57.1%, var(--rim));
+  --band-3: color-mix(in srgb, color-mix(in srgb, var(--rim) 55%, var(--bg)) 85.7%, var(--rim));
+  --band-4: color-mix(in srgb, color-mix(in srgb, var(--rim) 20%, var(--bg)) 22.2%, color-mix(in srgb, var(--rim) 55%, var(--bg)));
+  --band-5: color-mix(in srgb, color-mix(in srgb, var(--rim) 20%, var(--bg)) 66.7%, color-mix(in srgb, var(--rim) 55%, var(--bg)));
+  --band-6: color-mix(in srgb, color-mix(in srgb, var(--rim) 14%, var(--bg)) 33.3%, color-mix(in srgb, var(--rim) 20%, var(--bg)));
+  --glow: color-mix(in srgb, var(--rim) 28%, transparent);
+  --knock: 0.95; /* the softer edge is a little further in */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+/* A pixel at the default window size (1120×720), growing and shrinking with the window as the sphere does.
+   Everything below the title bar is sized in it; the cards, the weather and the quote in --u-small, which
+   stops at 85% so their small print stays readable. */
+:root {
+  --u: min(100vw / 1120, 100vh / 720);
+  --u-small: max(0.85px, var(--u));
+}
+
+body {
+  font-family: var(--font-text);
+  color: var(--ink);
+  overflow: hidden;
+  user-select: none;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+/* Fade between times of day only after the first tick has set the real one. */
+body.ready {
+  transition-property:
+    --bg, --core, --deep, --rim, --mote, --beam, --ink, --ink-soft, --ink-faint, --line, --field, --field-strong, --glass, --glass-hover,
+    --glass-edge, --panel, --chip, --shadow, --shadow-strong, --sheen, --error, --speck, --halo, --stars, --edge-a, --edge-b,
+    --edge-c, --edge-d, --edge-e, --rim-alpha, --edge-end, --glow, --knock, --knock-x, --knock-y, --band-1, --band-2, --band-3, --band-4, --band-5, --band-6;
+  transition-duration: 2s;
+  transition-timing-function: ease;
+}
+
+/* ------------------------------------------------------------------ the scene */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: fade 1.4s ease both;
+}
+
+/* Light falling from beyond the top right corner. */
+.beams {
+  position: absolute;
+  inset: -20%;
+  background:
+    conic-gradient(
+      from 190deg at 88% 6%,
+      transparent 0deg,
+      var(--beam) 5deg,
+      transparent 11deg,
+      transparent 16deg,
+      var(--beam) 20deg,
+      transparent 29deg,
+      transparent 360deg
+    );
+  transform-origin: 88% 6%;
+  animation: sway 44s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+
+.sphere,
+.dust {
+  position: absolute;
+  left: calc(var(--cx) - var(--r));
+  top: calc(var(--cy) - var(--r));
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+}
+/* The sphere (app.js measures its box), its edge fading into a glow round it. */
+.sphere {
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(
+    circle closest-side,
+    var(--core) 0%,
+    var(--core) var(--edge-a),
+    color-mix(in srgb, var(--core) 60%, var(--rim)) var(--edge-b),
+    color-mix(in srgb, var(--rim) var(--rim-alpha), transparent) var(--edge-c),
+    color-mix(in srgb, var(--rim) 55%, transparent) var(--edge-d),
+    color-mix(in srgb, var(--rim) 20%, transparent) var(--edge-e),
+    var(--edge-end) 100%
+  );
+  box-shadow: 0 0 calc(var(--r) * 0.2) var(--glow);
+}
+/* Slow currents inside it: a deeper blue low on the left, a paler glow high on the right. They fade out
+   well inside the edge, so the sphere's outline never cuts one off. */
+.sphere .currents {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 60%, transparent 80%);
+  mask-image: radial-gradient(circle closest-side, #000 60%, transparent 80%);
+}
+.sphere .deep {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 40% 62%, color-mix(in srgb, var(--deep) 50%, transparent) 0%, transparent 44%),
+    radial-gradient(circle at 70% 28%, color-mix(in srgb, var(--rim) 45%, transparent) 0%, transparent 36%);
+  animation: churn 50s ease-in-out infinite alternate;
+}
+@keyframes churn {
+  to {
+    transform: translate(6%, -5%) scale(1.06);
+  }
+}
+
+/* Stars, only at night. */
+.stars {
+  position: absolute;
+  inset: 0;
+  opacity: var(--stars);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 27% 62%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 41% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 66% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 79% 46%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 71%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 7% 84%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 35% 88%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 18% 41%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 81%, #fff 50%, transparent 51%);
+  background-size: 640px 480px;
+  animation: shimmer 7s ease-in-out infinite alternate;
+}
+@keyframes shimmer {
+  to {
+    filter: brightness(1.6);
+  }
+}
+body:not([data-period="night"]) .stars {
+  animation: none;
+}
+
+/* The ripples on the upper right edge (index.html), drifting slowly round with the specks. Each band is
+   the sphere's own edge color from the middle of its span (--band-1, innermost, to --band-6, set by time
+   of day). Their ripples are bigger than the bands, so neighbouring edges cross; the outer discs are
+   drawn first, so where they do, the inner band shows. */
+.ripples {
+  position: absolute;
+  left: calc(var(--cx) - var(--r));
+  top: calc(var(--cy) - var(--r));
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  overflow: visible;
+  animation: swirl 64s ease-in-out infinite alternate;
+}
+.ripples .band-1 {
+  fill: var(--band-1);
+}
+.ripples .band-2 {
+  fill: var(--band-2);
+}
+.ripples .band-3 {
+  fill: var(--band-3);
+}
+.ripples .band-4 {
+  fill: var(--band-4);
+}
+.ripples .band-5 {
+  fill: var(--band-5);
+}
+.ripples .band-6 {
+  fill: var(--band-6);
+}
+
+/* The specks: white where the sphere's left edge dissolves, the sphere's color where they've drifted
+   off its right side. */
+.dust {
+  overflow: visible;
+}
+.dust .speck {
+  fill: var(--speck);
+}
+.dust .mote {
+  fill: var(--mote);
+}
+.dust.edge {
+  animation: swirl 64s ease-in-out infinite alternate;
+}
+.dust.sparkle {
+  animation:
+    swirl 64s ease-in-out infinite alternate,
+    twinkle 6s ease-in-out infinite alternate;
+}
+.dust.motes {
+  animation:
+    swirl-back 76s ease-in-out infinite alternate,
+    twinkle 9s ease-in-out -3s infinite alternate;
+}
+@keyframes swirl {
+  from {
+    transform: rotate(-1.4deg);
+  }
+  to {
+    transform: rotate(1.4deg);
+  }
+}
+@keyframes swirl-back {
+  from {
+    transform: rotate(2deg);
+  }
+  to {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* A little film grain, so the gradients don't band. */
+.grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* While another window has the focus, the scene holds still (see app.js). */
+body.idle .beams,
+body.idle .stars,
+body.idle .sphere .deep,
+body.idle .dust,
+body.idle .ripples {
+  animation-play-state: paused;
+}
+
+/* ------------------------------------------------------------------ title bar */
+
+.titlebar {
+  position: relative;
+  z-index: 2;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 20px;
+  -webkit-app-region: drag;
+}
+.brand {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  color: color-mix(in srgb, var(--core) 50%, var(--ink));
+}
+.controls {
+  display: flex;
+  height: 100%;
+  -webkit-app-region: no-drag;
+}
+.controls button {
+  width: 46px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+.controls button:hover {
+  background: var(--field);
+  color: var(--ink);
+}
+.controls button.close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.controls svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+}
+.controls .restore,
+body.maximized .controls .max {
+  display: none;
+}
+body.maximized .controls .restore {
+  display: block;
+}
+
+/* ------------------------------------------------------------------ weather */
+
+.weather {
+  position: absolute;
+  z-index: 3;
+  top: calc(50 * var(--u-small));
+  right: calc(26 * var(--u-small));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: calc(16 * var(--u-small));
+  animation: fade 1.2s ease 0.3s both;
+}
+.wx-now {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u-small));
+  padding: calc(8 * var(--u-small)) calc(12 * var(--u-small));
+  border: 1px solid transparent;
+  border-radius: calc(14 * var(--u-small));
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-shadow: 0 1px calc(10 * var(--u-small)) var(--halo);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.wx-now:hover {
+  background: var(--glass-hover);
+  border-color: var(--glass-edge);
+  box-shadow: 0 calc(8 * var(--u-small)) calc(28 * var(--u-small)) var(--shadow);
+  backdrop-filter: blur(calc(14 * var(--u-small)));
+}
+.wx-icon {
+  width: calc(34 * var(--u-small));
+  height: calc(34 * var(--u-small));
+  flex: none;
+  color: color-mix(in srgb, var(--core) 45%, var(--ink));
+}
+.wx-icon.small {
+  width: calc(20 * var(--u-small));
+  height: calc(20 * var(--u-small));
+}
+.wx-temp {
+  font-family: var(--font-display);
+  font-size: calc(34 * var(--u-small));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.wx-lines {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--u-small));
+  font-size: calc(12.5 * var(--u-small));
+  white-space: nowrap;
+}
+.wx-line1 {
+  color: var(--ink-soft);
+  white-space: pre;
+}
+.wx-line2 {
+  color: var(--ink-faint);
+}
+.wx-add {
+  font-size: calc(13 * var(--u-small));
+  color: var(--ink-soft);
+}
+
+.wx-panel {
+  margin-top: calc(6 * var(--u-small));
+  width: calc(290 * var(--u-small));
+  padding: calc(14 * var(--u-small));
+  border-radius: calc(16 * var(--u-small));
+  background: var(--panel);
+  border: 1px solid var(--glass-edge);
+  backdrop-filter: blur(calc(24 * var(--u-small))) saturate(140%);
+  box-shadow: 0 calc(18 * var(--u-small)) calc(50 * var(--u-small)) var(--shadow-strong);
+  user-select: text;
+  animation: rise 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.wx-hours {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: start;
+  margin-bottom: calc(14 * var(--u-small));
+  padding-bottom: calc(14 * var(--u-small));
+  border-bottom: 1px solid var(--line);
+}
+.wx-hour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--u-small));
+}
+.wx-hour-time {
+  font-size: calc(11.5 * var(--u-small));
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.wx-hour .wx-icon {
+  width: calc(24 * var(--u-small));
+  height: calc(24 * var(--u-small));
+}
+.wx-hour-temp {
+  font-family: var(--font-display);
+  font-size: calc(17 * var(--u-small));
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+}
+.wx-hour-rain {
+  margin-top: calc(-2 * var(--u-small));
+  font-size: calc(11 * var(--u-small));
+  font-weight: 600;
+  color: color-mix(in srgb, var(--core) 60%, var(--ink));
+}
+.wx-label {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u-small));
+  font-size: calc(11 * var(--u-small));
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.wx-panel input {
+  font: calc(14 * var(--u-small)) var(--font-text);
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: calc(9 * var(--u-small));
+  padding: calc(8 * var(--u-small)) calc(10 * var(--u-small));
+  outline: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.wx-panel input::placeholder {
+  color: var(--ink-faint);
+}
+.wx-panel input:focus {
+  border-color: color-mix(in srgb, var(--core) 70%, var(--ink));
+  background: var(--chip);
+}
+.wx-note {
+  margin-top: calc(8 * var(--u-small));
+  font-size: calc(12.5 * var(--u-small));
+  color: var(--ink-soft);
+}
+.wx-results {
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(8 * var(--u-small));
+}
+.wx-result {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(10 * var(--u-small));
+  padding: calc(7 * var(--u-small)) calc(8 * var(--u-small));
+  border: 0;
+  border-radius: calc(8 * var(--u-small));
+  background: transparent;
+  color: var(--ink);
+  font: calc(13 * var(--u-small)) var(--font-text);
+  text-align: left;
+  cursor: pointer;
+}
+.wx-result:hover {
+  background: var(--field);
+}
+.wx-where {
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wx-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: calc(12 * var(--u-small));
+}
+.wx-units {
+  display: flex;
+  padding: calc(2 * var(--u-small));
+  border-radius: calc(8 * var(--u-small));
+  background: var(--field);
+}
+.wx-units button,
+.wx-off {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: calc(12.5 * var(--u-small)) var(--font-text);
+  padding: calc(4 * var(--u-small)) calc(10 * var(--u-small));
+  border-radius: calc(6 * var(--u-small));
+  cursor: pointer;
+}
+.wx-units button.on {
+  background: var(--chip);
+  color: var(--ink);
+  box-shadow: 0 1px calc(3 * var(--u-small)) var(--shadow);
+}
+.wx-off:hover {
+  color: var(--ink);
+}
+.wx-credit {
+  margin-top: calc(10 * var(--u-small));
+  font-size: calc(11 * var(--u-small));
+  color: var(--ink-faint);
+}
+
+/* ------------------------------------------------------------------ clock */
+
+main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: safe center;
+  gap: calc(40 * var(--u));
+  /* Less room above than below, so the big clock reaches up toward the title bar. */
+  padding: calc(35 * var(--u)) 6vw calc(56 * var(--u));
+  font-size: calc(16 * var(--u));
+}
+
+.hero {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* Its fill is the sphere's color, with a circle of the background's color exactly where the sphere is
+   (app.js sets where): white on the sphere by day, night-blue on it at night. */
+.clock {
+  font-family: var(--font-display);
+  font-weight: 760;
+  font-size: calc(200 * var(--u));
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  color: transparent;
+  background: radial-gradient(
+    circle var(--kr, 1px) at var(--kx, -100px) var(--ky, -100px),
+    var(--bg) calc(var(--kr, 1px) - 0.75px),
+    var(--core) var(--kr, 1px)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+#ampm {
+  font-size: 0.26em;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  margin-left: 0.2em;
+}
+.date,
+.greeting {
+  padding-left: 0.2em;
+  font-family: var(--font-display);
+  font-size: calc(30 * var(--u));
+  color: var(--ink-soft);
+  text-shadow: 0 1px calc(14 * var(--u)) var(--halo);
+}
+.date {
+  margin-top: 0.6em;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ tools */
+
+/* The greeting heads the tools. */
+.launch {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+}
+.greeting {
+  font-weight: 500;
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.04s both;
+}
+
+/* Small cards, four to a row at most (fewer in a narrow window). */
+.tools {
+  --card: calc(232 * var(--u-small));
+  --gap: calc(10 * var(--u-small));
+  max-width: calc(4 * var(--card) + 3 * var(--gap));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+.tool {
+  position: relative;
+  width: var(--card);
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.08s + var(--i, 0) * 0.06s) both;
+}
+
+/* The tool's icon, its name (and what it's doing, while it starts or after it failed to), and its key. */
+.tool .open {
+  width: 100%;
+  display: flex;
+  gap: calc(10 * var(--u-small));
+  align-items: center;
+  padding: calc(10 * var(--u-small)) calc(12 * var(--u-small)) calc(10 * var(--u-small)) calc(10 * var(--u-small));
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: calc(16 * var(--u-small));
+  backdrop-filter: blur(calc(20 * var(--u-small))) saturate(140%);
+  box-shadow:
+    0 calc(8 * var(--u-small)) calc(28 * var(--u-small)) var(--shadow),
+    inset 0 1px 0 var(--sheen);
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.tool:hover .open {
+  background: var(--glass-hover);
+  transform: translateY(calc(-2 * var(--u-small)));
+  box-shadow:
+    0 calc(14 * var(--u-small)) calc(36 * var(--u-small)) var(--shadow-strong),
+    inset 0 1px 0 var(--sheen);
+}
+.tool .open:active {
+  transform: translateY(-1px) scale(0.99);
+}
+.tool .open:focus-visible {
+  outline: calc(2 * var(--u-small)) solid color-mix(in srgb, var(--core) 60%, var(--ink));
+  outline-offset: calc(3 * var(--u-small));
+}
+
+.icon {
+  position: relative;
+  width: calc(40 * var(--u-small));
+  height: calc(40 * var(--u-small));
+  border-radius: calc(11 * var(--u-small));
+  display: grid;
+  place-items: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: calc(22 * var(--u-small));
+  color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--tint) 78%, #fff), var(--tint) 55%, color-mix(in srgb, var(--tint) 80%, #000));
+  box-shadow:
+    0 calc(4 * var(--u-small)) calc(12 * var(--u-small)) color-mix(in srgb, var(--tint) 35%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+/* A light tool color takes a dark glyph. */
+.tool[data-light] .icon {
+  color: #1a1d23;
+}
+/* An app's own icon (its tile drawn with a margin around it, filled out to the card's tile). */
+.icon.pictured {
+  background: none;
+  border-radius: calc(9.5 * var(--u-small));
+  box-shadow: 0 calc(4 * var(--u-small)) calc(12 * var(--u-small)) var(--shadow);
+}
+.icon.pictured .glyph {
+  position: absolute;
+  inset: calc(-4 / 3 * var(--u-small));
+  width: calc(100% + 8 / 3 * var(--u-small));
+  height: calc(100% + 8 / 3 * var(--u-small));
+}
+
+/* Running, starting or failed: a dot on the icon's corner (none when it's stopped). */
+.dot {
+  position: absolute;
+  right: calc(-3 * var(--u-small));
+  bottom: calc(-3 * var(--u-small));
+  width: calc(12 * var(--u-small));
+  height: calc(12 * var(--u-small));
+  border-radius: 50%;
+  border: calc(2 * var(--u-small)) solid var(--bg);
+  display: none;
+}
+.tool[data-status="running"] .dot {
+  display: block;
+  background: #16b867;
+  box-shadow: 0 0 calc(8 * var(--u-small)) rgb(22 184 103 / 0.6);
+}
+.tool[data-status="starting"] .dot {
+  display: block;
+  background: #f0a020;
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+.tool[data-status="error"] .dot {
+  display: block;
+  background: #e5484d;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+/* Open in its own window: a bar under the icon, as on the taskbar. */
+.tool[data-open] .icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(-8 * var(--u-small));
+  width: calc(14 * var(--u-small));
+  height: calc(3 * var(--u-small));
+  border-radius: calc(2 * var(--u-small));
+  background: var(--tint);
+  transform: translateX(-50%);
+}
+.tool[data-light] .icon::after {
+  background: var(--ink-faint);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.name {
+  font-family: var(--font-display);
+  font-size: calc(17 * var(--u-small));
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.label {
+  font-size: calc(11.5 * var(--u-small));
+  line-height: 1.3;
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.label:empty {
+  display: none;
+}
+.tool[data-status="error"] .label {
+  color: var(--error);
+}
+
+kbd {
+  font: calc(11 * var(--u-small)) var(--font-text);
+  padding: 1px calc(6 * var(--u-small));
+  border-radius: calc(5 * var(--u-small));
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  color: var(--ink-faint);
+}
+kbd:empty,
+.tool[data-status="starting"] kbd {
+  display: none;
+}
+
+/* Stop (for a server Cerulean started) and Log (after a failed start), in the key's place. */
+.side {
+  position: absolute;
+  top: 50%;
+  right: calc(10 * var(--u-small));
+  display: flex;
+  gap: calc(4 * var(--u-small));
+  transform: translateY(-50%);
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tool:hover .side {
+  transform: translateY(calc(-50% - 2 * var(--u-small)));
+}
+.side:empty {
+  display: none;
+}
+.side button {
+  font: calc(11.5 * var(--u-small)) var(--font-text);
+  color: var(--ink-soft);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: calc(7 * var(--u-small));
+  padding: calc(2 * var(--u-small)) calc(8 * var(--u-small));
+  cursor: pointer;
+}
+.side button:hover {
+  color: var(--ink);
+  background: var(--field-strong);
+}
+.tool:has(.side button) kbd {
+  display: none;
+}
+.tool:has(.side button) .open {
+  padding-right: calc(54 * var(--u-small));
+}
+.tool:has(.side button + button) .open {
+  padding-right: calc(96 * var(--u-small));
+}
+
+/* ------------------------------------------------------------------ footer */
+
+footer {
+  position: relative;
+  z-index: 1;
+  padding: 0 6vw calc(24 * var(--u-small));
+  max-width: 50vw; /* left of the sphere, at any size */
+  font-size: calc(13 * var(--u-small));
+  font-style: italic;
+  color: var(--ink-faint);
+  text-shadow: 0 1px calc(10 * var(--u-small)) var(--halo);
+  animation: fade 2s ease 0.6s both;
+}
+footer .who {
+  font-style: normal;
+  margin-left: 0.5em;
+  opacity: 0.85;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
