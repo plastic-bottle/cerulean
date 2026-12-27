@@ -20,8 +20,8 @@ the ones that are there get a card. Cerulean is made for Windows.
 
 ```sh
 npm install           # once; if Electron's program wasn't downloaded: node node_modules/electron/install.js
-npm run shortcut      # once: puts a "Cerulean" shortcut on the desktop
-npm start             # or double-click the shortcut
+npm run shortcut      # once: puts Cerulean in the Start menu, so Windows search finds it
+npm start             # or open it from the Start menu
 ```
 
 Each tool needs its own `npm install` done once.
@@ -97,7 +97,7 @@ ui/                The start screen (index.html, style.css, app.js) and the find
 ui/fonts/          Jost, the start screen's lettering (SIL Open Font License, Jost-OFL.txt)
 tools.json         The tools
 assets/            Icons (PNG for windows, ICO for the taskbar and the shortcut)
-scripts/           make-icons.mjs, shortcut.ps1
+scripts/           make-icons.mjs, shortcut.mjs
 ```
 
 ## License
